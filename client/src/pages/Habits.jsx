@@ -1,6 +1,19 @@
 import { api } from '../auth.jsx'
 import { Button, Card } from '../components/ui.jsx'
-import { Err, input, lastDays, useData } from '../data.jsx'
+import { Err, input, lastDays, useData, ymd } from '../data.jsx'
+
+// Jours consécutifs ; la journée en cours ne casse pas la série
+function streak(logs) {
+  const days = new Set(logs.map((l) => l.date.slice(0, 10)))
+  const d = new Date()
+  if (!days.has(ymd(d))) d.setDate(d.getDate() - 1)
+  let count = 0
+  while (days.has(ymd(d))) {
+    count++
+    d.setDate(d.getDate() - 1)
+  }
+  return count
+}
 
 export default function Habits() {
   const { items, error, run } = useData('/habits')
@@ -20,6 +33,7 @@ export default function Habits() {
       </Card>
       {items.map((h) => (
         <Card key={h.id} title={h.title}>
+          <p className="mb-2 text-sm font-bold text-link">🔥 {streak(h.logs)} jour(s) de suite</p>
           <div className="flex flex-wrap gap-2">
             {lastDays(7).map((date) => {
               const done = h.logs.some((l) => l.date.startsWith(date))

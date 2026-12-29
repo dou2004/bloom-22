@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../auth.jsx'
 import { Button, Card } from '../components/ui.jsx'
+import Reply from '../components/Reply.jsx'
 
 const prompts = ['Ahki m3aya chwaya', 'Aide-moi à organiser ma journée', 'Motive-moi pour réviser']
 const input = 'min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2'
@@ -59,8 +60,9 @@ export default function Companion() {
       <Card title="Bloom" className="lg:col-span-2">
         <div className="mb-3 flex max-h-[55vh] flex-col gap-2 overflow-y-auto" aria-live="polite">
           {messages.map((m) => (
-            <p key={m.id} className={`max-w-[85%] rounded-2xl px-4 py-2 whitespace-pre-wrap ${m.role === 'USER' ? 'self-end bg-primary text-on-primary' : 'self-start bg-soft'}`}>{m.content}</p>
-          ))}
+<div dir="auto" key={m.id} className={`max-w-[85%] rounded-3xl px-5 py-3 leading-relaxed ${m.role === 'USER' ? 'self-end bg-primary text-on-primary' : 'self-start border border-line bg-soft'}`}>
+  {m.role === 'USER' ? m.content : <Reply text={m.content} />}
+</div>          ))}
           {busy && <p className="animate-pulse text-muted">Bloom écrit…</p>}
         </div>
         <div className="mb-3 flex flex-wrap gap-2">

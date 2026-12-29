@@ -25,12 +25,14 @@ function Plant({ level }) {
   )
 }
 
-function Calendar({ tasks }) {
+function Calendar({ tasks, onToggle }) {
   const [offset, setOffset] = useState(0)
+  const [selected, setSelected] = useState(ymd())
   const now = new Date()
   const first = new Date(now.getFullYear(), now.getMonth() + offset, 1)
   const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
   const planned = new Set(tasks.filter((t) => t.dueDate).map((t) => t.dueDate.slice(0, 10)))
+  const dayTasks = tasks.filter((t) => !t.done && t.dueDate?.slice(0, 10) === selected)
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between">
@@ -45,8 +47,22 @@ function Calendar({ tasks }) {
         {Array.from({ length: (first.getDay() + 6) % 7 }, (_, i) => <span key={`vide${i}`} />)}
         {Array.from({ length: count }, (_, i) => {
           const date = ymd(new Date(first.getFullYear(), first.getMonth(), i + 1))
-          return <span key={date} className={`rounded-full py-1 ${date === ymd() ? 'bg-primary text-on-primary' : planned.has(date) ? 'bg-soft font-bold' : 'text-muted'}`}>{i + 1}</span>
+          const style = date === selected ? 'bg-primary text-on-primary' : planned.has(date) ? 'bg-soft font-bold' : 'text-muted'
+          return (
+            <button key={date} type="button" aria-pressed={date === selected} onClick={() => setSelected(date)} className={`rounded-full py-1 ${style} ${date === ymd() ? 'ring-2 ring-link' : ''}`}>
+              {i + 1}
+            </button>
+          )
         })}
+      </div>
+      <div className="mt-4 border-t border-line pt-3">
+        <p className="font-bold first-letter:uppercase">{new Date(`${selected}T12:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        {dayTasks.map((t) => (
+          <label key={t.id} className="flex gap-3 py-1">
+            <input type="checkbox" checked={false} onChange={() => onToggle(t)} /> {t.title}
+          </label>
+        ))}
+        {!dayTasks.length && <p className="text-muted">Aucune tâche à faire ce jour-là.</p>}
       </div>
     </Card>
   )
@@ -72,7 +88,7 @@ export default function Dashboard() {
   const days = lastDays(14)
   const countOn = (d) => done.filter((t) => ymd(t.updatedAt) === d).length
   const week = days.slice(7).map((d, i) => ({ jour: new Date(`${d}T12:00`).toLocaleDateString('fr-FR', { weekday: 'short' }), actuelle: countOn(d), précédente: countOn(days[i]) }))
-  const shown = todo.filter((t) => t.title.toLowerCase().includes(search.toLowerCase()))
+  const shown = todo.filter((t) => !t.done && t.title.toLowerCase().includes(search.toLowerCase()))
   const recent = [...done].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4)
 
   const add = async (e) => {
@@ -99,7 +115,7 @@ export default function Dashboard() {
         {shown.map((t) => (
           <label key={t.id} className="flex gap-3 py-2">
             <input type="checkbox" checked={t.done} onChange={() => tasks.run(() => api.patch(`/tasks/${t.id}`, { done: !t.done }))} />
-            <span className={t.done ? 'text-muted line-through' : ''}>{t.title}</span>
+            <span>{t.title}</span>
           </label>
         ))}
         {!shown.length && <p className="text-muted">Aucune tâche à afficher.</p>}
@@ -129,7 +145,7 @@ export default function Dashboard() {
           </AreaChart>
         </ResponsiveContainer>
       </Card>
-      <Calendar tasks={tasks.items} />
+      <Calendar tasks={tasks.items} onToggle={(t) => tasks.run(() => api.patch(`/tasks/${t.id}`, { done: true }))} />
 
       <Card title="Activités récentes" className="xl:col-span-2">
         {recent.map((t) => (
