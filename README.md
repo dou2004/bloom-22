@@ -13,9 +13,20 @@ Application web de suivi personnel avec un compagnon IA.
 - Analyses
 - Thème clair et sombre
 
+## Installer l’application
+
+Bloom 22 est une PWA : ouvrez la démo, puis :
+
+- **Android (Chrome) :** ⋮ → Installer l’application
+- **iPhone (Safari) :** Partager → Sur l’écran d’accueil
+- **PC (Edge) :** ⋯ → Applications → Installer ce site en tant qu’application
+- **PC (Chrome) :** icône d’installation dans la barre d’adresse
+
+Une connexion internet reste nécessaire pour les données et l’IA.
+
 ## Technologies
 
-- **Frontend :** React, Vite, Axios
+- **Frontend :** React, Vite, Tailwind CSS, Axios, vite-plugin-pwa
 - **Backend :** Node.js, Express
 - **Base de données :** PostgreSQL avec Prisma (Neon en ligne)
 - **IA :** API Groq
