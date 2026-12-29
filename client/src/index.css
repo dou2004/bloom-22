@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-link: var(--link);
+  --color-primary: #a78bfa;
+  --color-secondary: #f4a7c3;
+  --color-on-primary: #27233a;
+  --font-sans: "Nunito Sans", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+}
+
+:root {
+  --bg: #faf8ff; --surface: #fff; --ink: #27233a; --muted: #625d78;
+  --line: #e9e4f7; --soft: #efe9ff; --link: #6540c9;
+  color-scheme: light;
+}
+.dark {
+  --bg: #17141f; --surface: #211d2d; --ink: #f4f1fb; --muted: #b5afc9;
+  --line: #342e46; --soft: #322a4a; --link: #c4b1fd;
+  color-scheme: dark;
+}
+
+@layer base {
+  body { @apply bg-bg text-ink font-sans antialiased; }
+  h1, h2 { @apply font-display; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+}
